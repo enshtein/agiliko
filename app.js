@@ -221,6 +221,54 @@ const historyDatabase = new Promise((resolve, reject) => {
   request.onerror = () => reject(request.error);
 });
 
+async function renderExerciseFrequency() {
+  const cards = [...document.querySelectorAll('.exercise-card[data-exercise]')];
+  cards.forEach(card => {
+    let indicator = card.querySelector('.card-frequency');
+    if (!indicator) {
+      indicator = document.createElement('span');
+      indicator.className = 'card-frequency';
+      indicator.setAttribute('aria-hidden', 'true');
+      indicator.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
+      card.append(indicator);
+    }
+  });
+
+  try {
+    await sessionWriteQueue;
+    const db = await historyDatabase;
+    const sessions = await new Promise((resolve, reject) => {
+      const request = db.transaction('sessions', 'readonly').objectStore('sessions').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const totals = sessions.reduce((counts, session) => {
+      if (session.status === 'completed' || session.status === undefined) {
+        counts[session.exercise] = (counts[session.exercise] || 0) + 1;
+      }
+      return counts;
+    }, {});
+    const maximum = Math.max(0, ...Object.values(totals));
+
+    cards.forEach(card => {
+      const title = card.querySelector('.card-title').textContent.trim();
+      const count = totals[title] || 0;
+      const frequency = maximum === 0 ? 0 : count / maximum;
+      const level = maximum === 0 ? 0 : Math.max(1, Math.ceil(frequency * 6));
+      const saturation = 35 + Math.round(frequency * 20);
+      const lightness = 47 - Math.round(frequency * 14);
+      card.style.setProperty('--frequency-fill', `hsl(171 ${saturation}% ${lightness}%)`);
+      card.querySelectorAll('.card-frequency i').forEach((segment, index) => {
+        segment.classList.toggle('is-filled', index < level);
+      });
+      const frequencyText = count === 0 ? 'ещё не проходили' : `частота занятий: ${level} из 6`;
+      card.setAttribute('aria-label', `${title}, ${frequencyText}`);
+    });
+  } catch {
+    // The exercise selection remains available even if the local history cannot be read.
+  }
+}
+
 function saveSessionSnapshot(session) {
   const snapshot = { ...session };
   sessionWriteQueue = sessionWriteQueue.then(async () => {
@@ -369,14 +417,15 @@ function createExercise() {
   return operations.map(createQuestion);
 }
 
-function showHome() {
+async function showHome() {
   window.clearTimeout(advanceTimer);
-  abandonActiveSession();
+  await abandonActiveSession();
   isAchievementsView = false;
   document.querySelector('.topbar').classList.remove('is-achievements');
   activeExerciseTitle.hidden = true;
   game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = true; timeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = true; home.hidden = false;
   homeScore.hidden = false; document.querySelector('.profile-button').hidden = false; renderAchievementSummary();
+  renderExerciseFrequency();
 }
 
 function startExercise() {
@@ -1315,6 +1364,7 @@ Object.values(topbarProgressSources).flat().forEach(selector => {
 });
 syncExerciseTopbar();
 renderAchievementSummary();
+renderExerciseFrequency();
 
 window.addEventListener('load', () => {
   window.requestAnimationFrame(() => document.querySelector('#app-loader')?.classList.add('is-hidden'));
