@@ -10,7 +10,6 @@ const pairsScreen = document.querySelector('.pairs-screen');
 const oddScreen = document.querySelector('.odd-screen');
 const categoryScreen = document.querySelector('.category-screen');
 const sequenceScreen = document.querySelector('.sequence-screen');
-const mazeScreen = document.querySelector('.maze-screen');
 const timeScreen = document.querySelector('.time-screen');
 const historyScreen = document.querySelector('.history-screen');
 const achievementsScreen = document.querySelector('.achievements-screen');
@@ -72,7 +71,6 @@ let guessWordRoundHadMistake = false;
 let pairsRoundHadMistake = false;
 let categoryRound = 0, categoryMistakes = 0, categorySequence = [], categoryRoundHadMistake = false;
 let sequenceRound = 0, sequenceMistakes = 0, sequenceItems = [], sequenceRoundHadMistake = false;
-let mazeRound = 0, mazeMistakes = 0, mazeItems = [], mazeRoundHadMistake = false;
 let timeRound = 0, timeMistakes = 0, timeItems = [], timeRoundHadMistake = false;
 
 const medals = [
@@ -81,12 +79,15 @@ const medals = [
   [750, 'Серебряный ум', '🥈'], [1000, 'Золотой ум', '🥇'],
   [1500, 'Хранитель памяти', '🦉'], [2000, 'Чемпион привычки', '🏆'], [2500, 'Мудрый советчик', '📚'],
   [3000, 'Звезда', '🌟'], [3500, 'Сила мысли', '💎'], [4000, 'Большая победа', '🎖️'],
-  [4500, 'Настоящий мастер', '👑'], [5000, 'Легенда', '🚀']
+  [4500, 'Настоящий мастер', '👑'], [5000, 'Легенда', '🚀'],
+  [6000, 'Лунный первопроходец', '🌙'], [7000, 'Покоритель планет', '🪐'],
+  [8000, 'Звёздный капитан', '🧑‍🚀'], [9000, 'Мудрец галактики', '🌌'],
+  [10000, 'Легенда Вселенной', '✨']
 ];
 const achievementStorageKey = 'agiliko-achievements-v1';
 let achievementToastTimer;
 let isAchievementsView = false;
-const firstTryPoints = { count: 2, memory: 2, change: 2, 'guess-word': 2, sequence: 2 };
+const firstTryPoints = { memory: 2, change: 2, 'guess-word': 2, sequence: 2 };
 let soundContext;
 
 function getCurrentMedalProgress() {
@@ -178,7 +179,7 @@ function showAchievements() {
   isAchievementsView = true;
   activeExerciseTitle.textContent = 'Ваши награды';
   activeExerciseTitle.hidden = false;
-  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = true; timeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = false;
+  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; timeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = false;
   document.querySelector('.topbar').classList.add('is-achievements');
   renderAchievementSummary();
   const grid = document.querySelector('#medals-grid');
@@ -190,13 +191,15 @@ function showAchievements() {
   }).join('');
 }
 
+const countProgress = ['#question-number', '#mistakes-number', '#progress-bar'];
 const topbarProgressSources = {
-  count: ['#question-number', '#mistakes-number', '#progress-bar'], memory: ['#memory-round', '#memory-mistakes', '#memory-progress'],
+  count: countProgress, 'simple-count': countProgress,
+  memory: ['#memory-round', '#memory-mistakes', '#memory-progress'],
   words: ['#words-round', '#words-mistakes', '#words-progress'], change: ['#change-round', '#change-mistakes', '#change-progress'],
   letters: ['#letters-round', '#letters-mistakes', '#letters-progress'], 'guess-word': ['#guess-word-round', '#guess-word-mistakes', '#guess-word-progress'],
   pairs: ['#pairs-round', '#pairs-mistakes', '#pairs-progress'], odd: ['#odd-round', '#odd-mistakes', '#odd-progress'],
-  category: ['#category-round', '#category-mistakes', '#category-progress'], sequence: ['#sequence-round', '#sequence-mistakes', '#sequence-progress'], maze: ['#maze-round', '#maze-mistakes', '#maze-progress']
-  , time: ['#time-round', '#time-mistakes', '#time-progress']
+  category: ['#category-round', '#category-mistakes', '#category-progress'], sequence: ['#sequence-round', '#sequence-mistakes', '#sequence-progress'],
+  time: ['#time-round', '#time-mistakes', '#time-progress']
 };
 
 function syncExerciseTopbar() {
@@ -306,8 +309,8 @@ function closeSession(status, completed, successful, mistakes) {
 
 function abandonActiveSession() {
   if (!activeSession) return;
-  const progress = activeExercise === 'time' ? timeRound : activeExercise === 'maze' ? mazeRound : activeExercise === 'category' ? categoryRound : activeExercise === 'sequence' ? sequenceRound : activeExercise === 'odd' ? oddRound : activeExercise === 'memory' ? memoryRound : activeExercise === 'words' ? wordsRound : activeExercise === 'change' ? changeRound : activeExercise === 'letters' ? lettersRound : activeExercise === 'guess-word' ? guessWordRound : activeExercise === 'pairs' ? pairsRound : currentQuestion;
-  const errors = activeExercise === 'time' ? timeMistakes : activeExercise === 'maze' ? mazeMistakes : activeExercise === 'category' ? categoryMistakes : activeExercise === 'sequence' ? sequenceMistakes : activeExercise === 'odd' ? oddMistakes : activeExercise === 'memory' ? memoryMistakes : activeExercise === 'words' ? wordsMistakes : activeExercise === 'change' ? changeMistakes : activeExercise === 'letters' ? lettersMistakes : activeExercise === 'guess-word' ? guessWordMistakes : activeExercise === 'pairs' ? pairsMistakes : mistakes;
+  const progress = activeExercise === 'time' ? timeRound : activeExercise === 'category' ? categoryRound : activeExercise === 'sequence' ? sequenceRound : activeExercise === 'odd' ? oddRound : activeExercise === 'memory' ? memoryRound : activeExercise === 'words' ? wordsRound : activeExercise === 'change' ? changeRound : activeExercise === 'letters' ? lettersRound : activeExercise === 'guess-word' ? guessWordRound : activeExercise === 'pairs' ? pairsRound : currentQuestion;
+  const errors = activeExercise === 'time' ? timeMistakes : activeExercise === 'category' ? categoryMistakes : activeExercise === 'sequence' ? sequenceMistakes : activeExercise === 'odd' ? oddMistakes : activeExercise === 'memory' ? memoryMistakes : activeExercise === 'words' ? wordsMistakes : activeExercise === 'change' ? changeMistakes : activeExercise === 'letters' ? lettersMistakes : activeExercise === 'guess-word' ? guessWordMistakes : activeExercise === 'pairs' ? pairsMistakes : mistakes;
   return closeSession('abandoned', progress, activeSession.successful, errors);
 }
 
@@ -316,7 +319,7 @@ async function showHistory() {
   isAchievementsView = false;
   document.querySelector('.topbar').classList.remove('is-achievements');
   activeExerciseTitle.hidden = true;
-  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = true; timeScreen.hidden = true; achievementsScreen.hidden = true; historyScreen.hidden = false;
+  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; timeScreen.hidden = true; achievementsScreen.hidden = true; historyScreen.hidden = false;
   homeScore.hidden = true; document.querySelector('.profile-button').hidden = true;
   await sessionWriteQueue;
   const db = await historyDatabase;
@@ -363,12 +366,46 @@ const memoryPictures = [
   { icon: '🎒', name: 'рюкзак' }, { icon: '🧣', name: 'шарф' }, { icon: '👔', name: 'галстук' },
   { icon: '🔨', name: 'молоток' }, { icon: '🪚', name: 'пила' }, { icon: '🪛', name: 'отвёртка' },
   { icon: '🪜', name: 'лестница' }, { icon: '✂️', name: 'ножницы' }, { icon: '🖊️', name: 'ручка' },
-  { icon: '📏', name: 'линейка' }, { icon: '🔒', name: 'замок' }, { icon: '🔑', name: 'ключик' },
+  { icon: '📏', name: 'линейка' }, { icon: '🔒', name: 'замок' }, { icon: '✏️', name: 'карандаш' },
   { icon: '📎', name: 'скрепка' }, { icon: '🚗', name: 'машина' }, { icon: '🚌', name: 'автобус' },
   { icon: '🚕', name: 'такси' }, { icon: '🚂', name: 'поезд' }, { icon: '🚢', name: 'корабль' },
   { icon: '🚜', name: 'трактор' }, { icon: '🚚', name: 'грузовик' }, { icon: '🛴', name: 'самокат' },
   { icon: '🎸', name: 'гитара' }, { icon: '🎹', name: 'пианино' }, { icon: '🥁', name: 'барабан' },
-  { icon: '🎻', name: 'скрипка' }, { icon: '🔋', name: 'батарейка' }, { icon: '🧭', name: 'компас' }
+  { icon: '🎻', name: 'скрипка' }, { icon: '🔋', name: 'батарейка' }, { icon: '🧭', name: 'компас' },
+  { icon: '🍑', name: 'персик' }, { icon: '🥝', name: 'киви' }, { icon: '🥥', name: 'кокос' },
+  { icon: '🍆', name: 'баклажан' }, { icon: '🎃', name: 'тыква' }, { icon: '🍄', name: 'гриб' },
+  { icon: '🥚', name: 'яйцо' }, { icon: '🧀', name: 'сыр' }, { icon: '🧈', name: 'масло' },
+  { icon: '🥞', name: 'блины' }, { icon: '🥐', name: 'круассан' }, { icon: '🥨', name: 'крендель' },
+  { icon: '🍯', name: 'мёд' }, { icon: '🍫', name: 'шоколад' }, { icon: '🍬', name: 'конфета' },
+  { icon: '🍪', name: 'печенье' }, { icon: '🎂', name: 'торт' }, { icon: '🍦', name: 'мороженое' },
+  { icon: '🍕', name: 'пицца' }, { icon: '🥪', name: 'бутерброд' }, { icon: '🥗', name: 'салат' },
+  { icon: '🥜', name: 'арахис' }, { icon: '🧂', name: 'соль' }, { icon: '🍿', name: 'попкорн' },
+  { icon: '🐕', name: 'собака' }, { icon: '🐇', name: 'кролик' }, { icon: '🐿️', name: 'белка' },
+  { icon: '🐘', name: 'слон' }, { icon: '🦒', name: 'жираф' }, { icon: '🦓', name: 'зебра' },
+  { icon: '🐪', name: 'верблюд' }, { icon: '🦔', name: 'ёж' }, { icon: '🐢', name: 'черепаха' },
+  { icon: '🐄', name: 'корова' }, { icon: '🐎', name: 'лошадь' }, { icon: '🐖', name: 'свинья' },
+  { icon: '🐑', name: 'овца' }, { icon: '🐐', name: 'коза' }, { icon: '🐓', name: 'петух' },
+  { icon: '🦆', name: 'утка' }, { icon: '🦢', name: 'лебедь' }, { icon: '🦉', name: 'сова' },
+  { icon: '🐧', name: 'пингвин' }, { icon: '🦜', name: 'попугай' }, { icon: '🦚', name: 'павлин' },
+  { icon: '🐬', name: 'дельфин' }, { icon: '🐳', name: 'кит' }, { icon: '🐙', name: 'осьминог' },
+  { icon: '🦀', name: 'краб' }, { icon: '🐌', name: 'улитка' }, { icon: '🐸', name: 'лягушка' },
+  { icon: '🦋', name: 'бабочка' }, { icon: '🐝', name: 'пчела' }, { icon: '🐜', name: 'муравей' },
+  { icon: '🦊', name: 'лиса' }, { icon: '🦁', name: 'лев' }, { icon: '🐼', name: 'панда' },
+  { icon: '🌵', name: 'кактус' }, { icon: '🌴', name: 'пальма' }, { icon: '🌲', name: 'ель' },
+  { icon: '🍁', name: 'лист' }, { icon: '🌰', name: 'каштан' }, { icon: '🌾', name: 'колос' },
+  { icon: '☀️', name: 'солнце' }, { icon: '🌙', name: 'луна' }, { icon: '🌈', name: 'радуга' },
+  { icon: '❄️', name: 'снежинка' }, { icon: '☁️', name: 'облако' }, { icon: '⛄', name: 'снеговик' },
+  { icon: '✈️', name: 'самолёт' }, { icon: '🚁', name: 'вертолёт' }, { icon: '🚀', name: 'ракета' },
+  { icon: '🛶', name: 'лодка' }, { icon: '🏍️', name: 'мотоцикл' }, { icon: '🚦', name: 'светофор' },
+  { icon: '⚓', name: 'якорь' }, { icon: '🛷', name: 'санки' }, { icon: '⛸️', name: 'конёк' },
+  { icon: '🎿', name: 'лыжи' }, { icon: '🎯', name: 'мишень' }, { icon: '🏓', name: 'ракетка' },
+  { icon: '🎺', name: 'труба' }, { icon: '🎷', name: 'саксофон' }, { icon: '🎤', name: 'микрофон' },
+  { icon: '🎧', name: 'наушники' }, { icon: '📻', name: 'радио' }, { icon: '📺', name: 'телевизор' },
+  { icon: '💻', name: 'ноутбук' }, { icon: '🖨️', name: 'принтер' }, { icon: '💿', name: 'диск' },
+  { icon: '🖌️', name: 'кисть' }, { icon: '🎨', name: 'палитра' }, { icon: '✉️', name: 'конверт' },
+  { icon: '📦', name: 'коробка' }, { icon: '📅', name: 'календарь' }, { icon: '🧵', name: 'нитки' },
+  { icon: '🧶', name: 'клубок' }, { icon: '🧷', name: 'булавка' }, { icon: '💍', name: 'кольцо' },
+  { icon: '👑', name: 'корона' }, { icon: '🏆', name: 'кубок' }
 ];
 let rememberedPictures = [];
 
@@ -395,9 +432,10 @@ function createNewSequence(storageKey, count) {
 function createQuestion(operation) {
   let left, right, answer, symbol;
   if (operation === 'add') {
-    left = random(5, 39); right = random(5, 39); answer = left + right; symbol = '+';
+    // В примере может быть только одно двузначное число.
+    left = random(5, 39); right = random(2, 9); answer = left + right; symbol = '+';
   } else if (operation === 'subtract') {
-    left = random(18, 70); right = random(3, left - 2); answer = left - right; symbol = '−';
+    left = random(18, 70); right = random(3, 9); answer = left - right; symbol = '−';
   } else if (operation === 'multiply') {
     left = random(2, 10); right = random(2, 10); answer = left * right; symbol = '×';
   } else {
@@ -417,24 +455,43 @@ function createExercise() {
   return operations.map(createQuestion);
 }
 
+function createSimpleExercise() {
+  const sums = [], differences = [];
+  for (let left = 1; left <= 10; left++) {
+    for (let right = 1; right <= left; right++) {
+      if (left + right <= 10) sums.push({ text: `${left} + ${right}`, answer: left + right });
+      differences.push({ text: `${left} − ${right}`, answer: left - right });
+    }
+  }
+  const half = Math.floor(TOTAL_QUESTIONS / 2);
+  const selected = [...shuffle(sums).slice(0, half), ...shuffle(differences).slice(0, TOTAL_QUESTIONS - half)];
+  const numbers = Array.from({ length: 11 }, (_, index) => index);
+  return shuffle(selected).map(({ text, answer }) => {
+    const distractors = shuffle(numbers.filter(number => number !== answer)).slice(0, 3);
+    return { text, answer, options: shuffle([answer, ...distractors]) };
+  });
+}
+
 async function showHome() {
   window.clearTimeout(advanceTimer);
   await abandonActiveSession();
   isAchievementsView = false;
   document.querySelector('.topbar').classList.remove('is-achievements');
   activeExerciseTitle.hidden = true;
-  game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = true; timeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = true; home.hidden = false;
+  game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; timeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = true; home.hidden = false;
   homeScore.hidden = false; document.querySelector('.profile-button').hidden = false; renderAchievementSummary();
   renderExerciseFrequency();
 }
 
-function startExercise() {
+function startExercise(exercise) {
   window.clearTimeout(advanceTimer);
-  activeExercise = 'count';
-  activeExerciseTitle.textContent = 'Быстрый счёт';
-  questions = createExercise(); currentQuestion = 0; mistakes = 0; countRoundHadMistake = false;
+  activeExercise = exercise;
+  const simple = exercise === 'simple-count';
+  activeExerciseTitle.textContent = simple ? 'Простой счёт' : 'Быстрый счёт';
+  questions = simple ? createSimpleExercise() : createExercise();
+  currentQuestion = 0; mistakes = 0; countRoundHadMistake = false;
   activeExerciseTitle.hidden = false;
-  beginSession('Быстрый счёт');
+  beginSession(activeExerciseTitle.textContent);
   home.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; game.hidden = false;
   renderQuestion();
 }
@@ -497,7 +554,8 @@ function finishExercise() {
   document.querySelector('#result-mistakes-number').textContent = mistakes;
 }
 
-document.querySelector('[data-exercise="fast-count"]')?.addEventListener('click', startExercise);
+document.querySelector('[data-exercise="fast-count"]')?.addEventListener('click', () => startExercise('count'));
+document.querySelector('[data-exercise="simple-count"]')?.addEventListener('click', () => startExercise('simple-count'));
 function startMemoryExercise() {
   window.clearTimeout(advanceTimer);
   activeExercise = 'memory';
@@ -662,31 +720,88 @@ function startChangeRound() {
 function finishChangeExercise() { changeScreen.hidden = true; result.hidden = false; closeSession('completed', TOTAL_QUESTIONS, activeSession.successful, changeMistakes); const flawless = changeMistakes === 0; document.querySelector('#result-title').textContent = flawless ? 'Прекрасно!' : 'Упражнение пройдено!'; document.querySelector('#result-description').textContent = flawless ? 'Вы правильно посчитали всю сдачу. Так держать!' : 'Вы прошли 10 заданий со сдачей.'; document.querySelector('#result-correct-number').textContent = TOTAL_QUESTIONS; document.querySelector('#result-mistakes-number').textContent = changeMistakes; }
 document.querySelector('[data-exercise="change"]')?.addEventListener('click', beginChangeExercise);
 
-const letterGroups = [
-  {
-    adjectives: ['большой', 'маленький', 'зелёный', 'высокий', 'тёплый', 'холодный', 'новый', 'старый', 'добрый', 'весёлый'],
-    nouns: [['д_м', 'о'], ['с_д', 'а'], ['л_с', 'е'], ['ст_л', 'о'], ['к_т', 'о'], ['хл_б', 'е'], ['ч_й', 'а'], ['ш_р', 'а'], ['кл_ч', 'ю'], ['м_ст', 'о']]
-  },
-  {
-    adjectives: ['большая', 'маленькая', 'зелёная', 'высокая', 'тёплая', 'холодная', 'новая', 'старая', 'добрая', 'весёлая'],
-    nouns: [['книг_', 'а'], ['р_ка', 'е'], ['л_мпа', 'а'], ['к_шка', 'о'], ['шк_ла', 'о'], ['д_рога', 'о'], ['ч_шка', 'а'], ['с_мка', 'у'], ['з_ма', 'и'], ['н_чь', 'о']]
-  },
-  {
-    adjectives: ['большое', 'маленькое', 'зелёное', 'высокое', 'тёплое', 'холодное', 'новое', 'старое', 'доброе', 'весёлое'],
-    nouns: [['м_ре', 'о'], ['п_ле', 'о'], ['_кно', 'о'], ['ябл_ко', 'о'], ['д_рево', 'е'], ['кр_сло', 'е'], ['с_лнце', 'о'], ['_зеро', 'о'], ['пл_тье', 'а'], ['п_сьмо', 'и']]
-  }
-];
+const letterExamples = [
+  ['кирпичный д_м', 'о'], ['фруктовый с_д', 'а'], ['сосновый л_с', 'е'], ['обеденный ст_л', 'о'], ['домашний к_т', 'о'],
+  ['хл_б', 'е'], ['горячий ч_й', 'а'], ['воздушный ш_р', 'а'], ['дверной кл_ч', 'ю'], ['каменный м_ст', 'о'],
+  ['кн_га', 'и'], ['широкая рек_', 'а'], ['л_мпа', 'а'], ['пушистая к_шка', 'о'], ['начальная шк_ла', 'о'],
+  ['дор_га', 'о'], ['чайная ч_шка', 'а'], ['с_мка', 'у'], ['снежная з_ма', 'и'], ['лунная н_чь', 'о'],
+  ['синее м_ре', 'о'], ['пшеничное п_ле', 'о'], ['открытое окн_', 'о'], ['ябл_ко', 'о'], ['д_рево', 'е'],
+  ['кр_сло', 'е'], ['с_лнце', 'о'], ['_зеро', 'о'], ['летнее пл_тье', 'а'], ['заказное письм_', 'о'],
+  ['тум_н', 'а'], ['северный в_тер', 'е'], ['первый сн_г', 'е'], ['весенний д_ждь', 'о'], ['крепкий мор_з', 'о'],
+  ['далёкий гр_м', 'о'], ['грозовая т_ча', 'у'], ['р_дуга', 'а'], ['_блако', 'о'], ['мет_ль', 'е'],
+  ['чистое н_бо', 'е'], ['полная лун_', 'а'], ['далёкая звезд_', 'а'], ['утренняя зар_', 'я'], ['алый зак_т', 'а'],
+  ['в_чер', 'е'], ['тихое _тро', 'у'], ['п_лдень', 'о'], ['ясный д_нь', 'е'], ['рассв_т', 'е'],
+  ['зелёный л_г', 'у'], ['крутой б_рег', 'е'], ['горный руч_й', 'е'], ['морская волн_', 'а'], ['глубокий пр_д', 'у'],
+  ['песчаный пл_ж', 'я'], ['_стров', 'о'], ['высокая гор_', 'а'], ['троп_нка', 'и'], ['чистый родн_к', 'и'],
+  ['белая бер_за', 'ё'], ['могучий д_б', 'у'], ['стройная сосн_', 'а'], ['плакучая _ва', 'и'], ['ряб_на', 'и'],
+  ['душистая л_па', 'и'], ['раскидистый кл_н', 'ё'], ['колючая _ль', 'е'], ['с_рень', 'и'], ['ос_на', 'и'],
+  ['алая р_за', 'о'], ['ром_шка', 'а'], ['тюльп_н', 'а'], ['л_ндыш', 'а'], ['синий васил_к', 'ё'],
+  ['пышный пи_н', 'о'], ['алый м_к', 'а'], ['фи_лка', 'а'], ['подсн_жник', 'е'], ['подс_лнух', 'о'],
+  ['гр_ша', 'у'], ['сладкая сл_ва', 'и'], ['кислая в_шня', 'и'], ['п_рсик', 'е'], ['абрик_с', 'о'],
+  ['виногр_д', 'а'], ['полосатый арб_з', 'у'], ['сладкая д_ня', 'ы'], ['лим_н', 'о'], ['апельс_н', 'и'],
+  ['мал_на', 'и'], ['клубн_ка', 'и'], ['чёрная смор_дина', 'о'], ['кислая кл_ква', 'ю'], ['черн_ка', 'и'],
+  ['бан_н', 'а'], ['анан_с', 'а'], ['мандар_н', 'и'], ['гр_нат', 'а'], ['землян_ка', 'и'],
+  ['огур_ц', 'е'], ['помид_р', 'о'], ['морк_вь', 'о'], ['молодая карт_шка', 'о'], ['кап_ста', 'у'],
+  ['т_ква', 'ы'], ['сладкий п_рец', 'е'], ['укр_п', 'о'], ['чесн_к', 'о'], ['зелёный гор_х', 'о'],
+  ['горячий с_п', 'у'], ['густой б_рщ', 'о'], ['манная к_ша', 'а'], ['свежее молок_', 'о'], ['смет_на', 'а'],
+  ['твор_г', 'о'], ['твёрдый с_р', 'ы'], ['сливочное м_сло', 'а'], ['куриное яйц_', 'о'], ['котл_та', 'е'],
+  ['яблочный пир_г', 'о'], ['б_лочка', 'у'], ['тонкий бл_н', 'и'], ['шоколадный т_рт', 'о'], ['ягодное вар_нье', 'е'],
+  ['липовый м_д', 'ё'], ['овсяное печ_нье', 'е'], ['конф_та', 'е'], ['горький шокол_д', 'а'], ['комп_т', 'о'],
+  ['стак_н', 'а'], ['тар_лка', 'е'], ['столовая л_жка', 'о'], ['серебряная в_лка', 'и'], ['острый н_ж', 'о'],
+  ['кастр_ля', 'ю'], ['чугунная сковород_', 'а'], ['ч_йник', 'а'], ['фарфоровое бл_дце', 'ю'], ['глиняный кувш_н', 'и'],
+  ['к_мната', 'о'], ['к_хня', 'у'], ['входная дв_рь', 'е'], ['потол_к', 'о'], ['кирпичная стен_', 'а'],
+  ['открытый балк_н', 'о'], ['л_стница', 'е'], ['просторный дв_р', 'о'], ['деревянный заб_р', 'о'], ['новая кр_ша', 'ы'],
+  ['книжный шк_ф', 'а'], ['див_н', 'а'], ['широкая кров_ть', 'а'], ['кухонный ст_л', 'у'], ['пуховая под_шка', 'у'],
+  ['оде_ло', 'я'], ['шерстяной ков_р', 'ё'], ['белая ск_терть', 'а'], ['з_ркало', 'е'], ['хрустальная в_за', 'а'],
+  ['тёплая ш_пка', 'а'], ['зимнее пальт_', 'о'], ['мягкий ш_рф', 'а'], ['белая руб_шка', 'а'], ['длинная _бка', 'ю'],
+  ['к_ртка', 'у'], ['пуховый плат_к', 'о'], ['вязаный св_тер', 'и'], ['кожаный рем_нь', 'е'], ['г_лстук', 'а'],
+  ['резиновые сапог_', 'и'], ['удобные т_фли', 'у'], ['тёплые н_ски', 'о'], ['домашние т_почки', 'а'], ['в_режки', 'а'],
+  ['перч_тки', 'а'], ['соломенная шл_па', 'я'], ['кост_м', 'ю'], ['бл_зка', 'у'], ['спортивные бр_ки', 'ю'],
+  ['острая игл_', 'а'], ['прочная н_тка', 'и'], ['п_говица', 'у'], ['н_жницы', 'о'], ['мягкая пр_жа', 'я'],
+  ['клуб_к', 'о'], ['полот_нце', 'е'], ['душистое м_ло', 'ы'], ['зубная щ_тка', 'ё'], ['расч_ска', 'ё'],
+  ['верная соб_ка', 'а'], ['щен_к', 'о'], ['л_шадь', 'о'], ['кор_ва', 'о'], ['белая коз_', 'а'],
+  ['белая овц_', 'а'], ['кр_лик', 'о'], ['порос_нок', 'ё'], ['тел_нок', 'ё'], ['упрямый ос_л', 'ё'],
+  ['бурый медв_дь', 'е'], ['рыжая лис_', 'а'], ['серый в_лк', 'о'], ['белый з_яц', 'а'], ['шустрая б_лка', 'е'],
+  ['колючий _жик', 'ё'], ['полосатый т_гр', 'и'], ['индийский сл_н', 'о'], ['жир_ф', 'а'], ['вербл_д', 'ю'],
+  ['белый л_бедь', 'е'], ['серый г_сь', 'у'], ['дикая _тка', 'у'], ['голосистый пет_х', 'у'], ['пёстрая к_рица', 'у'],
+  ['мудрая сов_', 'а'], ['вороб_й', 'е'], ['сизый г_лубь', 'о'], ['чёрная вор_на', 'о'], ['син_ца', 'и'],
+  ['б_бочка', 'а'], ['медоносная пчел_', 'а'], ['мурав_й', 'е'], ['зелёный кузн_чик', 'е'], ['голубая стрекоз_', 'а'],
+  ['золотая р_бка', 'ы'], ['дельф_н', 'и'], ['синий к_т', 'и'], ['череп_ха', 'а'], ['ляг_шка', 'у'],
+  ['авт_бус', 'о'], ['трамв_й', 'а'], ['скорый п_езд', 'о'], ['ваг_н', 'о'], ['легковая маш_на', 'и'],
+  ['грузов_к', 'и'], ['велосип_д', 'е'], ['самол_т', 'ё'], ['кор_бль', 'а'], ['вёсельная л_дка', 'о'],
+  ['тихая _лица', 'у'], ['главная пл_щадь', 'о'], ['городской п_рк', 'а'], ['те_тр', 'а'], ['муз_й', 'е'],
+  ['книжный магаз_н', 'и'], ['вокз_л', 'а'], ['остан_вка', 'о'], ['светоф_р', 'о'], ['б_шня', 'а'],
+  ['каранд_ш', 'а'], ['шариковая р_чка', 'у'], ['тетр_дь', 'а'], ['чистый л_ст', 'и'], ['лин_йка', 'е'],
+  ['цветная бум_га', 'а'], ['малярная к_сть', 'и'], ['яркая кр_ска', 'а'], ['альб_м', 'о'], ['портф_ль', 'е'],
+  ['утренняя газ_та', 'е'], ['свежий журн_л', 'а'], ['конв_рт', 'е'], ['откр_тка', 'ы'], ['календ_рь', 'а'],
+  ['телеф_н', 'о'], ['телев_зор', 'и'], ['карманный фон_рь', 'а'], ['буд_льник', 'и'], ['восковая свеч_', 'а'],
+  ['молот_к', 'о'], ['острая пил_', 'а'], ['длинный гв_здь', 'о'], ['лоп_та', 'а'], ['садовые гр_бли', 'а'],
+  ['полное ведр_', 'о'], ['садовая л_йка', 'е'], ['плетёная корз_на', 'и'], ['новая метл_', 'а'], ['мягкая г_бка', 'у'],
+  ['любимая п_сня', 'е'], ['мел_дия', 'о'], ['весёлый т_нец', 'а'], ['гит_ра', 'а'], ['скр_пка', 'и'],
+  ['бараб_н', 'а'], ['фл_йта', 'е'], ['чёрный ро_ль', 'я'], ['русская гарм_нь', 'о'], ['колок_л', 'о'],
+  ['футбольный м_ч', 'я'], ['фигурные коньк_', 'и'], ['беговые л_жи', 'ы'], ['детские с_нки', 'а'], ['к_кла', 'у'],
+  ['игр_шка', 'у'], ['под_рок', 'а'], ['семейный пр_здник', 'а'], ['бук_т', 'е'], ['добрая ск_зка', 'а']
+].map(([text, answer]) => ({ text, answer }));
 
-const answerLetters = ['а', 'е', 'и', 'о', 'у', 'ю'];
-const letterExamples = letterGroups.flatMap(group => group.adjectives.flatMap(adjective => group.nouns.map(([noun, answer]) => ({
-  text: `${adjective} ${noun}`,
-  answer,
-  options: [answer, ...shuffle(answerLetters.filter(letter => letter !== answer)).slice(0, 3)]
-}))));
+const answerLetters = [...'аеёиоуыэюя'];
+
+function createLetterOptions({ text, answer }) {
+  // У слов с одинаковым пропуском (ст_л, к_т) исключаем оба подходящих варианта.
+  const mask = text.split(' ').pop();
+  const excluded = new Set(letterExamples
+    .filter(example => example.text.split(' ').pop() === mask)
+    .map(example => example.answer));
+  if (answer === 'ё') excluded.add('е');
+  if (answer === 'е') excluded.add('ё');
+  const alternatives = shuffle(answerLetters.filter(letter => !excluded.has(letter)));
+  return shuffle([answer, ...alternatives.slice(0, 3)]);
+}
 
 function createLetterSequence() {
   const previous = JSON.parse(localStorage.getItem('agiliko-letters-previous') || '[]');
-  const available = letterExamples.filter(question => !previous.includes(question.text));
+  const available = letterExamples.filter(({ text }) =>
+    !previous.some(last => last === text || last.endsWith(' ' + text))
+  );
   const sequence = shuffle(available.length >= TOTAL_QUESTIONS ? available : letterExamples).slice(0, TOTAL_QUESTIONS);
   localStorage.setItem('agiliko-letters-previous', JSON.stringify(sequence.map(question => question.text)));
   return sequence;
@@ -710,7 +825,7 @@ function startLettersRound() {
   document.querySelector('#letters-word').textContent = question.text;
   const list = document.querySelector('#letters-options'); const feedback = document.querySelector('#letters-feedback');
   list.innerHTML = ''; list.classList.remove('is-answered'); feedback.textContent = ''; feedback.className = 'answer-feedback';
-  shuffle(question.options).forEach(option => {
+  createLetterOptions(question).forEach(option => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'letter-option'; button.textContent = option;
     button.addEventListener('click', () => {
       if (option !== question.answer) {
@@ -744,129 +859,58 @@ function finishLettersExercise() {
 
 document.querySelector('[data-exercise="letters"]')?.addEventListener('click', beginLettersExercise);
 
-const guessWordExamples = Array.from(new Set(`
-ромашка карандаш самолёт бабочка телефон клубника велосипед календарь варежка черепаха помидоры пылесос
-тарелка кастрюля сковорода чайник стакан кружка ложка вилка ножик салфетка полотенце скатерть поднос сахарница хлебница
-будильник лампочка розетка выключатель батарея холодильник морозилка духовка плита раковина кран табурет шкафчик комод диван
-кровать матрас подушка одеяло простыня наволочка зеркало расчёска щётка мыло шампунь мочалка халат тапочки корзина
-картина полка ковёр штора занавеска вешалка ключница дверца окно балкон коридор прихожая спальня кухня ванная кладовка
-тетрадь учебник словарь альбом открытка конверт карандаш фломастер линейка точилка закладка газета журнал письмо марка
-книга рассказ сказка загадка пословица букварь чернила бумага папка файл кнопка скрепка клеёнка ножницы калькулятор
-яблоко груша банан лимон апельсин мандарин абрикос персик слива вишня черешня малина смородина крыжовник виноград
-арбуз дыня ананас гранат киви манго папайя финики изюм орехи миндаль фундук семечки чернослив курага
-картофель морковь свёкла капуста огурец помидор редиска репа тыква кабачок баклажан горошек фасоль чеснок петрушка
-укроп салат шпинат щавель редька кукуруза грибочек шампиньон лисичка опёнок картошка брокколи сельдерей кинза базилик
-молоко кефир ряженка творог сметана масло сырок йогурт сливки мороженое колбаса сосиска котлета пельмени вареники
-хлеб батон булочка баранка сухарик пирожок ватрушка печенье пряник конфета карамель шоколад мармелад зефир пастила
-супчик борщ рассольник окрошка каша омлет яичница макароны лапша гречка рисинка овсянка пшено манка сырники
-воробей голубь ласточка синица снегирь сорока ворона скворец соловей дятел чайка утка гусь петух индюк
-кошка собака щенок котёнок корова лошадь ослик коза овечка свинья кролик белка ёжик лиса волк
-медведь заяц олень кабан барсук бобр выдра хорёк мышка крыса хомяк сурок лось рысь тигр
-слон жираф зебра обезьяна кенгуру верблюд бегемот носорог леопард гепард панда коала дельфин китёнок тюлень
-карась окунь плотва щука сомик лещ форель сазан судак налим треска килька сельдь креветка кальмар
-муравей комарик стрекоза кузнечик божьякоровка гусеница паучок жучок пчела шмель бабочка мотылёк таракан сверчок
-берёза осина рябина калина тополь клён дубок сосна ельник ива липа яблоня вишня сирень жасмин
-ромашка василёк одуванчик тюльпан гвоздика ландыш колокольчик фиалка незабудка пион астра георгин ирис нарцисс
-земля небо облако солнце месяц звезда радуга дождик снегопад ветерок туман гроза молния иней лужица
-весна лето осень зима январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь
-утро вечер полдень ночь неделя месяц годик минута секунда праздник выходной каникулы прогулка поездка дорога
-машина автобус трамвай троллейбус метро поезд вагон самолёт кораблик лодка такси велосипед самокат трактор грузовик
-улица площадь проспект переулок мостик тоннель вокзал аэропорт станция остановка светофор переход тротуар парковка гараж
-больница аптека магазин рынок почта школа библиотека музей театр цирк стадион бассейн парк сквер фонтан
-доктор медсестра аптекарь учитель повар водитель продавец почтальон садовник строитель маляр портной столяр рыбак
-пальто куртка рубашка футболка юбочка платье брюки джинсы шорты носочки чулки шапочка шляпа кепка шарфик
-перчатки варежки сапоги ботинки туфли тапки сандалии ремень сумочка рюкзак кошелёк зонтик платочек брошь
-рука ладонь палец локоть плечо спина живот голова волосы брови ресницы глаза уши носик губы
-зубы язык шея колено пятка стопа ноготь сердце лёгкие желудок печень кровь кость кожа мышца
-улыбка смех радость грусть покой забота надежда дружба семья мама папа бабушка дедушка внучка внук
-сосед знакомый товарищ подруга коллега гость хозяин семья супруг супруга брат сестра дядя тётя племянник
-цифра буква слово фраза вопрос ответ задача пример число счёт сумма разница таблица правило урок
-цвет белый чёрный красный синий зелёный жёлтый оранжевый фиолетовый розовый серый коричневый золотой серебряный
-круг квадрат треугольник прямоугольник линия точка угол сторона вершина середина размер форма длина ширина высота
-иголка нитка пуговица ткань шерсть хлопок лента тесьма напёрсток спица крючок клубок выкройка карман воротник
-молоток отвёртка плоскогубцы пила топор лопата грабли тяпка ведро метёлка совок фонарик замочек цепочка
-сад огород клумба грядка теплица рассада семена росток листочек веточка корешок ягода урожай яблоко груша
-река озеро море берег остров гора холм долина поле луг лес роща тропинка пещера водопад
-песок камень глина земля почва уголь железо медь золото серебро алмаз янтарь жемчуг ракушка коралл
-утюг стиралка сушилка швейнаямашина вентилятор обогреватель радиатор телевизор приёмник магнитофон колонка наушники зарядка
-компьютер клавиатура мышка экран принтер флешка пароль сайт почта сообщение звонок фотография видеоролик приложение
-футбол хоккей теннис шахматы шашки домино лото кроссворд пазл мячик ракетка лыжи коньки санки
-зарядка гимнастика прогулка плавание рыбалка охота поход танец песня музыка мелодия оркестр артист певец
-часики календарик записнаякнижка кошелёк очки ключи паспорт билет квитанция рецепт тонометр градусник пластырь бинтик
-подарок сюрприз свечка открытка букет игрушка кукла мишка кубики барабан дудочка свисток кораблик мельница
-погода тепло холод мороз жара солнце дождь снег ветер облачность рассвет закат сумерки полночь
-пельмени ватрушка оладьи блины пироги кексик рулет пирожное варенье повидло джем сироп мёд сахар
-праздник юбилей свадьба встреча беседа разговор новость совет помощь просьба благодарность пожелание приглашение
-билетик маршрут карта адрес номер подъезд этаж квартира лифт лестница звонок домофон почтовыйящик
-будка кормушка поводок ошейник клетка аквариум террариум гнездо норка берлога муравейник паутина перо клюв
-зерно мука крупа соль перец лаврушка гвоздика корица ваниль дрожжи уксус соус горчица кетчуп
-корабль парус якорь штурвал маяк причал гавань волна шторм компас карта глобус капитан матрос
-утёнок цыплёнок жеребёнок телёнок козлёнок ягнёнок поросёнок котик пёсик белочка лисёнок медвежонок
-зеркальце расчёска зубочистка зубнаящётка полотенчико салфеточка мочалочка шампунь кремик духи помада пудра
-светильник люстра торшер бра ночник подсвечник свеча лампа абажур выключатель провод розетка батарейка
-магазинчик булочная пекарня столовая кафе ресторан парикмахерская мастерская прачечная химчистка поликлиника санаторий
-племянница крестница крестник родственник одноклассник однокурсник земляк знакомая незнакомец прохожий пассажир покупатель
-тележка корзинка упаковка ценник кассир чек сдача очередь витрина прилавок продавщица покупка доставка
-пирог булочка крендель бублик ватрушка рогалик пончик слойка калач пряник печенье сухарик
-гвоздь шуруп болтик гайка доска брусок кирпич цемент краска кисточка валик шпатель рулетка уровень
-ремонт уборка стирка глажка готовка покупка готовность чистота порядок уют тишина отдых сон
-снеговик сосулька сугроб метель вьюга оттепель капель проталина снежинка ледок каток варежка шубка
-грибница черника брусника земляника ежевика облепиха шиповник морошка клюква рябина черёмуха орешник
-путешествие чемодан сумка путёвка гостиница номерок пляж купание экскурсия сувенир фотография открытка
-сосиска котлета отбивная тефтеля голубец запеканка салатик винегрет бутерброд сырник кашица омлетик
-косынка платочек фартук жилетка пижама рубаха сарафан кофта свитер кардиган плащ дождевик
-библиотекарь писатель художник поэт музыкант фотограф пожарный полицейский машинист лётчик капитан
-профессор инженер бухгалтер экономист секретарь диспетчер оператор кассир кондитер парикмахер сапожник
-мороженщик почтальон дворник сторож охранник уборщица нянечка воспитатель библиотекарь экскурсовод переводчик
-обед завтрак ужин перекус чаепитие сервировка посуда салфетка тарелочка ложечка вилочка чашечка
-палатка костёр спички термос котелок рюкзак компас бинокль удочка наживка поплавок рыболов
-фотография портрет пейзаж натюрморт рисунок краски кисти карандашик альбомчик рамочка выставка
-космос планета спутник ракета комета астероид телескоп космонавт созвездие галактика орбита
-малыш ребёнок школьник ученик студент учительница воспитанник отличник первоклассник выпускник
-медаль кубок грамота награда победа рекорд чемпион турнир команда игрок тренер судья
-театр сцена занавес артистка актёр спектакль комедия трагедия балет опера концерт аплодисменты
-пальма кактус фикус герань бегония орхидея фиалочка алоэ рассада горшочек лейка удобрение
-домик избушка дача сарай погреб чердак крыльцо веранда калитка забор дорожка беседка
-воздух кислород здоровье лекарство таблетка микстура мазь сироп капсула укол повязка рецепт
-полотнище простынка одеяльце наволочка матрасик пододеяльник кроватка тумбочка комодик шкафчик
-пылинка соринка пятнышко тряпочка губочка щёточка веничек швабра тазик ведёрко порошок
-государство столица область район деревня посёлок городок улица площадь граница страна народ
-музейчик экспонат памятник монумент скульптура фреска картина портрет галерея выставка художество
-капуста морковка картошка свёкла огурчик помидорчик перчик редиска тыковка кабачочек баклажанчик
-соловей кукушка попугай канарейка фламинго пеликан страус павлин лебедь журавль аист
-автобусик трамвайчик троллейбусик электропоезд тепловоз паровозик маршрутка самосвал экскаватор бульдозер
-цветочек лепесток бутон стебелёк тычинка пыльца аромат клумбочка букетик веночек
-мастер ключник часовщик стекольщик плотник каменщик электрик сварщик крановщик грузчик
-сказочник волшебник принцесса королева король рыцарь дракон русалка богатырь герой
-хозяйка хозяйство соседство знакомство приглашение поздравление угощение настроение воспоминание
-тетенька дяденька бабуля дедуля внученька внучек семейство родня поколение фамилия имя
-беседка скамейка качели горка песочница фонарик клумба дорожка газон аллея парк
-троллейбус маршрут автобус остановка билет контролёр водитель кондуктор пассажир чемодан
-погребок чердак гаражик сарайчик теплица банька колодец скважина насос труба крыша
-плед покрывало подушка одеяло матрас простыня наволочка кровать диван кресло табуретка
-чистка стирка глаженье мытьё поливка посадка прополка уборка готовка починка штопка
-воротник рукав пуговка кармашек молния подошва каблук шнурок застёжка ремешок пряжка
-кувшин бутылка баночка коробочка пакетик мешочек контейнер тарелка чашка блюдечко
-звонок гудок сигнал будильник таймер секундомер календарь дневник блокнот напоминание
-паучок комарик мошкара кузнечик стрекоза бабочка пчёлка шмель муха жужелица
-свёкор свекровь тёща тесть зять невестка свояк свояченица крестница крестник
-загадка ребус головоломка считалка скороговорка поговорка стихотворение песенка мелодия
-чемпионка спортсменка гимнастка пловчиха фигуристка лыжница бегунья шахматистка
-пирожочек булочка печеньице конфетка шоколадка мороженое карамелька мармеладка
-капелька снежинка сосулька льдинка тучка облачко ветерок солнышко радуга
-креслице диванчик столик шкафчик полочка тумбочка коврик шторка дверца
-светофор переход остановка тротуар обочина перекрёсток шлагбаум заправка парковка
-помощник советчик собеседник соседушка попутчик товарищ знакомец приятель наставник
-поляна опушка чаща овраг ручеёк родник водоём болото трясина кочка
-пальчик ладошка локоток коленка пяточка носочек ресничка бровинка щёчка
-голубика брусника малина черника смородина крыжовник земляника ежевика клюква
-сервант буфет этажерка комод тумба трюмо шкаф купе стеллаж вешалка
-прихватка ситечко дуршлаг тёрка лопаточка шумовка половник кастрюлька
-зернышко росточек листочек веточка корешок стебелёк лепесточек шишечка
-путёвочка сувенирчик магнитик брелок открытка ракушка песочек камушек
-врачиха санитарка лаборант терапевт окулист хирург стоматолог медик фельдшер
-троллейбус автобус маршрутка трамвай метро поезд самолёт такси кораблик
-`.trim().split(/\s+/))).filter(word => [...word].length >= 6 && [...word].length <= 9).slice(0, 500);
+const guessWordExamples = `
+скрипка гитара флейта гармонь балалайка аккорд кларнет тромбон струна смычок
+клавиша романс припев куплет октава ансамбль дирижёр репетиция пластинка эстрада
+частушка пляска кадриль партер антракт кулисы костюм гримёр режиссёр актриса
+премьера кинотеатр сценарий эпизод сериал диктор студия камера кассета проектор
+палитра мольберт полотно мозаика гравюра поэзия повесть обложка страница сборник
+издание печать отрывок легенда притча запятая кавычки скобки строка ударение
+азбука алфавит диктант ученица перемена отметка ластик портфель чертёж экзамен
+диплом лекция институт колледж кружок занятие учёный открытие вселенная затмение
+сияние горизонт восток экватор материк континент пролив лагуна прибой пучина
+глубина отмель песчаник ледник вулкан кратер ущелье перевал равнина пустыня
+тундра тропики джунгли курган оползень просека дубрава березняк сосняк перелесок
+чащоба лесник охотник лесничий валежник прохлада гололёд пороша заморозки осадки
+ливень ураган росинка зарница раскат сквозняк ненастье акация каштан кипарис
+эвкалипт платан жимолость боярышник барбарис бамбук кувшинка мимоза лаванда гиацинт
+петуния шалфей полынь крапива пшеница солома сенокос пастбище борозда коровник
+комбайн сеялка мельник хлебороб агроном пастух телега борона секатор парник
+саженец ограда терраса турист привал бурундук полёвка суслик тушканчик куница
+соболь горностай буйвол овчарка пудель спаниель бульдог пантера львица тигрица
+горилла павиан ленивец дикобраз игуана гадюка улитка лягушка тритон червяк
+светлячок богомол москит скарабей пингвин глухарь рябчик куропатка беркут ястреб
+малиновка жаворонок коршун медуза кашалот белуга палтус камбала минтай скумбрия
+сардина горбуша икринка плавник клешня жемчужина водоросли бисквит лепёшка пломбир
+эскимо пудинг ириска леденец тянучка конфитюр начинка глазурь коржик выпечка
+компот кисель лимонад напиток брынза самовар заварка бульон солянка подлива
+тушёнка тефтели голубцы закуска паштет гарнир вермишель спагетти отруби приправа
+имбирь кориандр куркума паприка маринад рассол консервы помело грейпфрут нектарин
+авокадо арахис цукини спаржа артишок мухомор боровик сыроежка поганка груздь
+грибник лукошко полдник застолье банкет кофейня фонарь плафон прибор дымоход
+заслонка потолок плинтус линолеум плитка побелка отделка раствор щебень бревно
+фанера сверло рубанок зубило ножовка киянка верстак стремянка пружина поршень
+катушка стекло хрусталь пластик гранит базальт металл латунь бронза никель
+бирюза изумруд сапфир бриллиант ожерелье серёжки кольцо запонки украшение платок
+пиджак передник дублёнка ветровка ушанка капюшон галстук накидка сорочка валенки
+галоши босоножки кроссовки мокасины стелька подмётка бахилы гольфы колготки бархат
+кружево вельвет фланель вязание вышивка стежок лоскут заплата полоска узелок
+бахрома оборка бусина булавка складка люлька колыбель спинка сиденье скамья
+лавочка сервиз блюдце солонка перечница салатник кофейник противень подставка венчик
+воронка решето бочонок копилка флакон пузырёк пробка крышка плавки парилка
+бритва румяна причёска косичка площадка здание высотка небоскрёб усадьба особняк
+хижина дворец часовня церковь колонна статуя бульвар развязка фабрика комбинат
+контора кабинет приёмная отделение ярмарка продукты скидка купюра копейка платёж
+торговля бандероль индекс штемпель почтамт подпись паровоз тамбур перрон платформа
+проводник носильщик разъезд переезд мотоцикл скутер фургон лимузин бампер тормоз
+педаль прицеп асфальт разворот проезд путник пешеход развилка виадук эстакада
+пароход теплоход ледокол шлюпка крейсер палуба пристань штурман водолаз кабина
+парашют экипаж бадминтон волейбол баскетбол защита эстафета прыжок борьба гимнаст
+лыжник биатлон курорт доверие доброта участие радушие согласие верность нежность
+терпение уважение честность отвага храбрость бодрость объятие восторг веселье счастье
+желание карнавал хлопушка серпантин конфетти гулянье невеста молодёжь родители детство
+зрелость традиция обычай удилище резинка приманка протока заводь камыши песчанка
+`.trim().split(/\s+/);
 const guessWordAlphabet = ['а', 'б', 'в', 'г', 'д', 'е', 'и', 'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ч', 'ш', 'я'];
 
 function createGuessWordSequence() {
@@ -1049,42 +1093,93 @@ function startOddRound() { activeExercise = 'odd'; oddHadMistake = false; home.h
 function finishOdd() { oddScreen.hidden = true; result.hidden = false; closeSession('completed', 10, activeSession.successful, oddMistakes); document.querySelector('#result-title').textContent = 'Упражнение пройдено!'; document.querySelector('#result-description').textContent = 'Вы нашли лишние предметы.'; document.querySelector('#result-correct-number').textContent = 10; document.querySelector('#result-mistakes-number').textContent = oddMistakes; }
 document.querySelector('[data-exercise="odd"]')?.addEventListener('click', beginOddExercise);
 
-const categoryQuestions = createCategoryQuestionBank();
-
-function createCategoryQuestionBank() {
-  const groups = [
-    ['Фрукты', ['яблоко', 'груша', 'банан', 'лимон', 'слива']],
-    ['Овощи', ['морковь', 'капуста', 'огурец', 'помидор', 'свёкла']],
-    ['Одежда', ['пальто', 'рубашка', 'юбка', 'шапка', 'ботинки']],
-    ['Мебель', ['диван', 'кровать', 'стол', 'шкаф', 'кресло']],
-    ['Транспорт', ['автобус', 'поезд', 'трамвай', 'самолёт', 'корабль']],
-    ['Посуда', ['чашка', 'тарелка', 'ложка', 'кастрюля', 'чайник']],
-    ['Птицы', ['синица', 'воробей', 'голубь', 'ласточка', 'соловей']],
-    ['Домашние животные', ['кошка', 'собака', 'корова', 'лошадь', 'кролик']],
-    ['Цветы', ['ромашка', 'тюльпан', 'роза', 'василёк', 'пион']],
-    ['Инструменты', ['молоток', 'пила', 'лопата', 'грабли', 'отвёртка']],
-    ['Деревья', ['берёза', 'дуб', 'сосна', 'клён', 'липа']],
-    ['Части тела', ['рука', 'нога', 'глаз', 'ухо', 'нос']],
-    ['Канцелярия', ['карандаш', 'ручка', 'тетрадь', 'линейка', 'конверт']],
-    ['Бытовая техника', ['холодильник', 'телевизор', 'утюг', 'пылесос', 'стиральная машина']],
-    ['Сладости', ['конфета', 'печенье', 'шоколад', 'зефир', 'пряник']],
-    ['Ягоды', ['малина', 'клубника', 'черника', 'смородина', 'вишня']],
-    ['Рыбы', ['щука', 'окунь', 'карась', 'лещ', 'форель']],
-    ['Профессии', ['врач', 'учитель', 'повар', 'водитель', 'садовник']],
-    ['Времена года', ['весна', 'лето', 'осень', 'зима', 'межсезонье']],
-    ['Геометрические фигуры', ['круг', 'квадрат', 'треугольник', 'овал', 'прямоугольник']]
-  ];
-  return groups.flatMap(([title, words], groupIndex) => words.map((answer, wordIndex) => {
-    const distractors = [1, 7, 13].map(offset => groups[(groupIndex + offset) % groups.length][1][wordIndex]);
-    return { id: `category-${groupIndex + 1}-${wordIndex + 1}`, title, answer, options: [answer, ...distractors] };
-  }));
-}
+// Внутри каждой темы категории не пересекаются: из соседних берём неверные ответы.
+const categoryTopics = [
+  [
+    ['Фрукты', ['апельсин', 'персик', 'абрикос', 'мандарин', 'ананас', 'киви', 'хурма', 'манго', 'нектарин', 'грейпфрут']],
+    ['Крупы', ['гречка', 'пшено', 'рис', 'манка', 'перловка', 'булгур', 'овсянка', 'ячневая крупа', 'кукурузная крупа', 'кускус']],
+    ['Молочные продукты', ['молоко', 'кефир', 'сметана', 'творог', 'сыр', 'ряженка', 'сливки', 'простокваша', 'йогурт', 'варенец']],
+    ['Овощи', ['редис', 'кабачок', 'баклажан', 'репа', 'редька', 'картофель', 'патиссон', 'брокколи', 'тыква', 'спаржа']],
+    ['Пряности', ['корица', 'гвоздика', 'ваниль', 'кардамон', 'тмин', 'имбирь', 'куркума', 'кориандр', 'шафран', 'мускатный орех']]
+  ],
+  [
+    ['Птицы', ['журавль', 'лебедь', 'орёл', 'сова', 'дятел', 'аист', 'ворона', 'сорока', 'снегирь', 'кукушка']],
+    ['Насекомые', ['бабочка', 'муравей', 'пчела', 'комар', 'кузнечик', 'стрекоза', 'шмель', 'оса', 'сверчок', 'божья коровка']],
+    ['Рыбы', ['судак', 'карп', 'треска', 'сельдь', 'камбала', 'сом', 'налим', 'осётр', 'горбуша', 'скумбрия']],
+    ['Млекопитающие', ['слон', 'жираф', 'медведь', 'белка', 'ёж', 'тигр', 'волк', 'лиса', 'зебра', 'верблюд']],
+    ['Рептилии', ['крокодил', 'черепаха', 'ящерица', 'уж', 'гадюка', 'удав', 'кобра', 'питон', 'игуана', 'хамелеон']]
+  ],
+  [
+    ['Деревья', ['ель', 'осина', 'тополь', 'ясень', 'вяз', 'бук', 'пихта', 'кедр', 'лиственница', 'кипарис']],
+    ['Цветы', ['астра', 'георгин', 'гладиолус', 'нарцисс', 'ирис', 'лилия', 'флокс', 'петуния', 'хризантема', 'бархатцы']],
+    ['Грибы', ['боровик', 'подосиновик', 'маслёнок', 'сыроежка', 'мухомор', 'шампиньон', 'груздь', 'рыжик', 'опёнок', 'подберёзовик']],
+    ['Ягоды', ['брусника', 'клюква', 'ежевика', 'земляника', 'голубика', 'морошка', 'крыжовник', 'облепиха', 'костяника', 'жимолость']],
+    ['Садовый инвентарь', ['секатор', 'лейка', 'тяпка', 'мотыга', 'садовые ножницы', 'вилы', 'тачка', 'газонокосилка', 'садовый шланг', 'кусторез']]
+  ],
+  [
+    ['Мебель', ['стул', 'табурет', 'комод', 'тумбочка', 'сервант', 'буфет', 'стеллаж', 'скамья', 'кушетка', 'этажерка']],
+    ['Ручные инструменты', ['рубанок', 'зубило', 'напильник', 'ножовка', 'кусачки', 'плоскогубцы', 'гаечный ключ', 'топор', 'стамеска', 'шило']],
+    ['Бытовая техника', ['миксер', 'блендер', 'тостер', 'фен', 'кофеварка', 'мясорубка', 'микроволновка', 'мультиварка', 'вентилятор', 'соковыжималка']],
+    ['Домашний текстиль', ['простыня', 'наволочка', 'скатерть', 'полотенце', 'покрывало', 'плед', 'штора', 'пододеяльник', 'тюль', 'занавеска']],
+    ['Части дома', ['крыша', 'фундамент', 'стена', 'потолок', 'балкон', 'крыльцо', 'чердак', 'подвал', 'лестница', 'дымоход']]
+  ],
+  [
+    ['Города России', ['Суздаль', 'Томск', 'Самара', 'Курск', 'Омск', 'Смоленск', 'Воронеж', 'Иркутск', 'Волгоград', 'Ярославль']],
+    ['Горные вершины', ['Эльбрус', 'Эверест', 'Казбек', 'Монблан', 'Килиманджаро', 'Арарат', 'Белуха', 'Фудзияма', 'Маттерхорн', 'Этна']],
+    ['Страны', ['Италия', 'Франция', 'Китай', 'Индия', 'Бразилия', 'Япония', 'Канада', 'Египет', 'Испания', 'Германия']],
+    ['Столицы Европы', ['Париж', 'Рим', 'Берлин', 'Мадрид', 'Лондон', 'Вена', 'Прага', 'Варшава', 'Афины', 'Лиссабон']],
+    ['Острова', ['Сахалин', 'Суматра', 'Гренландия', 'Крит', 'Тасмания', 'Сицилия', 'Корсика', 'Бали', 'Хоккайдо', 'Сардиния']]
+  ],
+  [
+    ['Обувь', ['сапоги', 'туфли', 'кроссовки', 'валенки', 'сандалии', 'тапочки', 'босоножки', 'галоши', 'кеды', 'мокасины']],
+    ['Головные уборы', ['шляпа', 'кепка', 'панама', 'берет', 'ушанка', 'фуражка', 'тюбетейка', 'цилиндр', 'бейсболка', 'чалма']],
+    ['Верхняя одежда', ['куртка', 'плащ', 'шуба', 'дублёнка', 'пуховик', 'ветровка', 'тулуп', 'полушубок', 'шинель', 'дождевик']],
+    ['Украшения', ['кольцо', 'серьги', 'браслет', 'ожерелье', 'брошь', 'бусы', 'кулон', 'подвеска', 'цепочка', 'диадема']],
+    ['Всё для шитья', ['иголка', 'нитки', 'напёрсток', 'булавка', 'ножницы', 'выкройка', 'швейная машина', 'шпулька', 'портновский мел', 'катушка']]
+  ],
+  [
+    ['Музыкальные инструменты', ['скрипка', 'рояль', 'гитара', 'флейта', 'барабан', 'труба', 'арфа', 'баян', 'саксофон', 'балалайка']],
+    ['Виды спорта', ['футбол', 'хоккей', 'баскетбол', 'волейбол', 'теннис', 'биатлон', 'плавание', 'бокс', 'гимнастика', 'фехтование']],
+    ['Танцы', ['вальс', 'танго', 'полька', 'мазурка', 'самба', 'кадриль', 'румба', 'фокстрот', 'чарльстон', 'лезгинка']],
+    ['Литературные жанры', ['роман', 'повесть', 'рассказ', 'басня', 'сказка', 'былина', 'поэма', 'сонет', 'очерк', 'новелла']],
+    ['Для рисования', ['акварель', 'гуашь', 'кисть', 'пастель', 'фломастер', 'мольберт', 'палитра', 'мелки', 'уголь', 'холст']]
+  ],
+  [
+    ['Водный транспорт', ['пароход', 'катер', 'лодка', 'яхта', 'теплоход', 'паром', 'баржа', 'ледокол', 'плот', 'парусник']],
+    ['Воздушный транспорт', ['вертолёт', 'дирижабль', 'планёр', 'воздушный шар', 'аэростат', 'дельтаплан', 'грузовой самолёт', 'параплан', 'авиалайнер', 'биплан']],
+    ['Наземный транспорт', ['троллейбус', 'автомобиль', 'велосипед', 'мотоцикл', 'грузовик', 'самокат', 'тягач', 'фургон', 'сани', 'карета']],
+    ['Детали автомобиля', ['руль', 'бампер', 'капот', 'педаль', 'фара', 'бензобак', 'глушитель', 'спидометр', 'колесо', 'шина']],
+    ['Городские здания', ['театр', 'школа', 'больница', 'библиотека', 'музей', 'кинотеатр', 'гостиница', 'вокзал', 'почтамт', 'цирк']]
+  ],
+  [
+    ['Профессии', ['пекарь', 'инженер', 'лётчик', 'парикмахер', 'портной', 'кассир', 'переводчик', 'продавец', 'фотограф', 'шахтёр']],
+    ['Родственники', ['мама', 'отец', 'дочь', 'сын', 'бабушка', 'дедушка', 'сестра', 'брат', 'тётя', 'племянник']],
+    ['Части тела', ['плечо', 'локоть', 'колено', 'ладонь', 'палец', 'спина', 'голова', 'шея', 'пятка', 'запястье']],
+    ['Чувства', ['радость', 'грусть', 'любовь', 'удивление', 'восторг', 'нежность', 'гордость', 'благодарность', 'восхищение', 'волнение']],
+    ['Языки мира', ['русский', 'французский', 'испанский', 'китайский', 'японский', 'итальянский', 'английский', 'немецкий', 'греческий', 'арабский']]
+  ],
+  [
+    ['Месяцы', ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь']],
+    ['Цвета', ['красный', 'синий', 'зелёный', 'белый', 'чёрный', 'жёлтый', 'оранжевый', 'фиолетовый', 'розовый', 'голубой']],
+    ['Металлы', ['золото', 'серебро', 'медь', 'железо', 'алюминий', 'олово', 'свинец', 'платина', 'никель', 'цинк']],
+    ['Явления погоды', ['дождь', 'снег', 'град', 'туман', 'гроза', 'метель', 'ливень', 'ураган', 'гололёд', 'ветер']],
+    ['Меры длины', ['метр', 'километр', 'сантиметр', 'миллиметр', 'дециметр', 'верста', 'аршин', 'дюйм', 'фут', 'миля']]
+  ]
+];
 
 function createCategoryExercise() {
-  const previousIds = JSON.parse(localStorage.getItem('agiliko-category-previous') || '[]');
-  const available = categoryQuestions.filter(question => !previousIds.includes(question.id));
-  const selected = shuffle(available.length >= TOTAL_QUESTIONS ? available : categoryQuestions).slice(0, TOTAL_QUESTIONS);
-  localStorage.setItem('agiliko-category-previous', JSON.stringify(selected.map(question => question.id)));
+  const previous = new Set(JSON.parse(localStorage.getItem('agiliko-category-previous') || '[]'));
+  const selected = shuffle(categoryTopics).slice(0, TOTAL_QUESTIONS).map(topic => {
+    const categoryIndex = random(0, topic.length - 1);
+    const [title, words] = topic[categoryIndex];
+    const others = topic.filter((_, index) => index !== categoryIndex);
+    others.splice(random(0, others.length - 1), 1);
+    const available = words.filter(word => !previous.has(word));
+    const answer = available[random(0, available.length - 1)];
+    const distractors = others.map(([, choices]) => choices[random(0, choices.length - 1)]);
+    return { title, answer, options: [answer, ...distractors] };
+  });
+  localStorage.setItem('agiliko-category-previous', JSON.stringify(selected.map(question => question.answer)));
   return selected;
 }
 
@@ -1148,7 +1243,7 @@ function startChoiceRound(kind) {
   const question = isCategory ? categorySequence[round] : sequenceItems[round];
   const prefix = isCategory ? 'category' : 'sequence';
   activeExerciseTitle.textContent = isCategory ? 'Слово по категории' : 'Что дальше?'; activeExerciseTitle.hidden = false;
-  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = !isCategory; sequenceScreen.hidden = isCategory; mazeScreen.hidden = true; historyScreen.hidden = true;
+  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = !isCategory; sequenceScreen.hidden = isCategory; historyScreen.hidden = true;
   document.querySelector(`#${prefix}-round`).textContent = round + 1;
   document.querySelector(`#${prefix}-mistakes`).textContent = errors;
   document.querySelector(`#${prefix}-progress`).style.width = `${(round / TOTAL_QUESTIONS) * 100}%`;
@@ -1193,76 +1288,6 @@ function finishChoiceExercise(kind) {
 
 document.querySelector('[data-exercise="category"]')?.addEventListener('click', () => beginChoiceExercise('category'));
 document.querySelector('[data-exercise="sequence"]')?.addEventListener('click', () => beginChoiceExercise('sequence'));
-
-const mazeQuestions = Array.from({ length: 100 }, (_, index) => {
-  const correct = (index % 4) + 1;
-  const optionCount = index % 3 === 0 ? Math.max(3, correct) : 4;
-  return { id: `maze-${index + 1}`, correct, optionCount, variant: index % 10 };
-});
-
-function createMazeExercise() {
-  const previousIds = JSON.parse(localStorage.getItem('agiliko-maze-previous') || '[]');
-  const available = mazeQuestions.filter(question => !previousIds.includes(question.id));
-  const selected = shuffle(available.length >= TOTAL_QUESTIONS ? available : mazeQuestions).slice(0, TOTAL_QUESTIONS);
-  localStorage.setItem('agiliko-maze-previous', JSON.stringify(selected.map(question => question.id)));
-  return selected;
-}
-
-function beginMazeExercise() {
-  mazeRound = 0; mazeMistakes = 0; mazeRoundHadMistake = false; mazeItems = createMazeExercise(); beginSession('Дорожка к сыру'); startMazeRound();
-}
-
-function startMazeRound() {
-  activeExercise = 'maze'; mazeRoundHadMistake = false;
-  activeExerciseTitle.textContent = 'Дорожка к сыру'; activeExerciseTitle.hidden = false;
-  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = false; historyScreen.hidden = true;
-  const question = mazeItems[mazeRound];
-  document.querySelector('#maze-round').textContent = mazeRound + 1; document.querySelector('#maze-mistakes').textContent = mazeMistakes; document.querySelector('#maze-progress').style.width = `${(mazeRound / TOTAL_QUESTIONS) * 100}%`;
-  renderMaze(question);
-  const list = document.querySelector('#maze-options'); const feedback = document.querySelector('#maze-feedback');
-  list.innerHTML = ''; list.classList.remove('is-answered'); feedback.textContent = ''; feedback.className = 'answer-feedback';
-  shuffle(Array.from({ length: question.optionCount }, (_, index) => index + 1)).forEach(option => {
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'maze-option'; button.textContent = `Дорожка ${option}`;
-    button.addEventListener('click', () => chooseMazeAnswer(button, option)); list.append(button);
-  });
-}
-
-function renderMaze(question) {
-  const startY = [48, 150, 252, 354];
-  const endY = [50, 150, 260, 355];
-  const routeOrder = [0, 1, 2, 3].map(index => (index + question.variant) % 4);
-  const paths = Array.from({ length: question.optionCount }, (_, index) => {
-    const number = index + 1; const targetY = number === question.correct ? 205 : endY[routeOrder[index]];
-    const firstX = 210 + ((question.variant * 31 + index * 77) % 170);
-    const secondX = 495 + ((question.variant * 43 + index * 59) % 155);
-    const path = `M 92 ${startY[index]} H ${firstX} V ${targetY} H ${secondX} V ${targetY} H ${number === question.correct ? 805 : 735}`;
-    return `<text x="42" y="${startY[index] + 10}" class="maze-number">${number}</text><path class="maze-path" d="${path}"/>`;
-  }).join('');
-  document.querySelector('#maze-board').innerHTML = `<svg viewBox="0 0 920 410" role="img" aria-label="Проследите дорожку от номера до сыра.">${paths}<text x="830" y="232" font-size="84">🧀</text></svg>`;
-}
-
-function chooseMazeAnswer(button, option) {
-  const question = mazeItems[mazeRound]; const list = document.querySelector('#maze-options'); const feedback = document.querySelector('#maze-feedback');
-  if (option !== question.correct) {
-    button.disabled = true; button.classList.add('is-wrong'); mazeMistakes += 1; mazeRoundHadMistake = true; document.querySelector('#maze-mistakes').textContent = mazeMistakes;
-    recordAchievement(false);
-    feedback.textContent = 'Эта дорожка не ведёт к сыру. Попробуйте ещё раз.'; feedback.className = 'answer-feedback is-wrong'; updateActiveSession(mazeRound, activeSession.successful, mazeMistakes); return;
-  }
-  list.querySelectorAll('button').forEach(item => item.disabled = true); list.classList.add('is-answered'); button.classList.add('is-correct');
-  recordRoundResult(mazeRoundHadMistake);
-  feedback.textContent = 'Верно! Мышка добралась до сыра.'; feedback.className = 'answer-feedback is-correct'; document.querySelector('#maze-progress').style.width = `${((mazeRound + 1) / TOTAL_QUESTIONS) * 100}%`;
-  updateActiveSession(mazeRound + 1, activeSession.successful + (mazeRoundHadMistake ? 0 : 1), mazeMistakes);
-  advanceTimer = window.setTimeout(() => { mazeRound += 1; mazeRound === TOTAL_QUESTIONS ? finishMazeExercise() : startMazeRound(); }, 1400);
-}
-
-function finishMazeExercise() {
-  mazeScreen.hidden = true; result.hidden = false; closeSession('completed', TOTAL_QUESTIONS, activeSession.successful, mazeMistakes);
-  document.querySelector('#result-title').textContent = mazeMistakes === 0 ? 'Прекрасно!' : 'Упражнение пройдено!';
-  document.querySelector('#result-description').textContent = 'Вы нашли дорожки к сыру.';
-  document.querySelector('#result-correct-number').textContent = TOTAL_QUESTIONS; document.querySelector('#result-mistakes-number').textContent = mazeMistakes;
-}
-
-document.querySelector('[data-exercise="maze"]')?.addEventListener('click', beginMazeExercise);
 
 const timeQuestions = Array.from({ length: 120 }, (_, index) => {
   const hour = (index % 12) + 1;
@@ -1314,7 +1339,7 @@ function beginTimeExercise() {
 function startTimeRound() {
   activeExercise = 'time'; timeRoundHadMistake = false;
   activeExerciseTitle.textContent = 'Который час?'; activeExerciseTitle.hidden = false;
-  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; mazeScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = true; timeScreen.hidden = false;
+  home.hidden = true; game.hidden = true; result.hidden = true; memoryScreen.hidden = true; wordsScreen.hidden = true; changeScreen.hidden = true; lettersScreen.hidden = true; guessWordScreen.hidden = true; pairsScreen.hidden = true; oddScreen.hidden = true; categoryScreen.hidden = true; sequenceScreen.hidden = true; historyScreen.hidden = true; achievementsScreen.hidden = true; timeScreen.hidden = false;
   const question = timeItems[timeRound];
   document.querySelector('#time-round').textContent = timeRound + 1; document.querySelector('#time-mistakes').textContent = timeMistakes; document.querySelector('#time-progress').style.width = `${(timeRound / TOTAL_QUESTIONS) * 100}%`;
   document.querySelector('#digital-time').textContent = `${String(question.hour).padStart(2, '0')}:${String(question.minute).padStart(2, '0')}`;
@@ -1354,7 +1379,7 @@ document.querySelectorAll('[data-action="home"]').forEach(button => button.addEv
 document.querySelector('[data-action="history"]')?.addEventListener('click', async () => { await abandonActiveSession(); showHistory(); });
 homeScore?.addEventListener('click', showAchievements);
 document.addEventListener('pointerdown', prepareSound, { once: true });
-document.querySelector('[data-action="restart"]')?.addEventListener('click', () => activeExercise === 'time' ? beginTimeExercise() : activeExercise === 'maze' ? beginMazeExercise() : activeExercise === 'category' ? beginChoiceExercise('category') : activeExercise === 'sequence' ? beginChoiceExercise('sequence') : activeExercise === 'odd' ? beginOddExercise() : activeExercise === 'memory' ? beginMemoryExercise() : activeExercise === 'words' ? beginWordsExercise() : activeExercise === 'change' ? beginChangeExercise() : activeExercise === 'letters' ? beginLettersExercise() : activeExercise === 'guess-word' ? beginGuessWordExercise() : activeExercise === 'pairs' ? beginPairsExercise() : startExercise());
+document.querySelector('[data-action="restart"]')?.addEventListener('click', () => activeExercise === 'time' ? beginTimeExercise() : activeExercise === 'category' ? beginChoiceExercise('category') : activeExercise === 'sequence' ? beginChoiceExercise('sequence') : activeExercise === 'odd' ? beginOddExercise() : activeExercise === 'memory' ? beginMemoryExercise() : activeExercise === 'words' ? beginWordsExercise() : activeExercise === 'change' ? beginChangeExercise() : activeExercise === 'letters' ? beginLettersExercise() : activeExercise === 'guess-word' ? beginGuessWordExercise() : activeExercise === 'pairs' ? beginPairsExercise() : startExercise(activeExercise));
 
 const topbarObserver = new MutationObserver(syncExerciseTopbar);
 topbarObserver.observe(activeExerciseTitle, { attributes: true, attributeFilter: ['hidden'] });

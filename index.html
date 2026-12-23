@@ -95,8 +95,8 @@
             <span class="card-icon" aria-hidden="true">→</span><span class="card-copy"><span class="card-title">Что дальше?</span></span>
           </button>
 
-          <button class="exercise-card exercise-card--active exercise-card--maze" type="button" data-exercise="maze">
-            <span class="card-icon" aria-hidden="true">🐭</span><span class="card-copy"><span class="card-title">Дорожка к сыру</span></span>
+          <button class="exercise-card exercise-card--active exercise-card--simple-count" type="button" data-exercise="simple-count">
+            <span class="card-icon" aria-hidden="true">🧮</span><span class="card-copy"><span class="card-title">Простой счёт</span></span>
           </button>
 
           <button class="exercise-card exercise-card--active exercise-card--time" type="button" data-exercise="time">
@@ -233,11 +233,6 @@
       <section class="sequence-screen" aria-labelledby="sequence-title" hidden>
         <div class="words-topline"><button class="back-button" type="button" data-action="home" aria-label="Вернуться к упражнениям">←</button><div class="progress-track"><span id="sequence-progress"></span><b><span id="sequence-round">1</span> из 10</b></div><div class="mistakes-count">Ошибок: <span id="sequence-mistakes">0</span></div></div>
         <div class="sequence-area"><p class="category-prompt">Выберите, что будет дальше</p><h1 id="sequence-title" class="sequence-pattern"></h1><div class="category-options" id="sequence-options" aria-label="Варианты продолжения"></div><div class="answer-feedback" id="sequence-feedback" role="status" aria-live="polite"></div></div>
-      </section>
-
-      <section class="maze-screen" aria-labelledby="maze-title" hidden>
-        <div class="words-topline"><button class="back-button" type="button" data-action="home" aria-label="Вернуться к упражнениям">←</button><div class="progress-track"><span id="maze-progress"></span><b><span id="maze-round">1</span> из 10</b></div><div class="mistakes-count">Ошибок: <span id="maze-mistakes">0</span></div></div>
-        <div class="maze-area"><h1 id="maze-title">Какая дорожка приведёт к сыру?</h1><p class="maze-instruction">Проследите дорожку от номера до сыра и выберите номер.</p><div class="maze-board" id="maze-board" aria-label="Лабиринт с дорожками"></div><div class="maze-options" id="maze-options" aria-label="Номера дорожек"></div><div class="answer-feedback" id="maze-feedback" role="status" aria-live="polite"></div></div>
       </section>
 
       <section class="time-screen" aria-labelledby="time-title" hidden>
